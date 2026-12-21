@@ -3,7 +3,7 @@ import { EXPERIENCES } from '../data/resume';
 
 export function ExperienceSection() {
   return (
-    <section id="experience" className="scroll-mt-24 py-16 sm:py-24">
+    <section id="experience" className="scroll-mt-24 py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-10 max-w-2xl sm:mb-14">
           <p className="font-mono-tech mb-2 text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
@@ -19,8 +19,12 @@ export function ExperienceSection() {
         </div>
 
         <ol className="relative space-y-6 before:absolute before:top-3 before:bottom-3 before:left-[1.0625rem] before:w-px before:bg-[var(--border)] sm:space-y-8 sm:before:left-[1.3125rem]">
-          {EXPERIENCES.map((exp) => (
-            <li key={exp.id} className="reveal-item relative pl-11 sm:pl-14">
+          {EXPERIENCES.map((exp, index) => (
+            <li
+              key={exp.id}
+              style={{ ['--reveal-index' as string]: index }}
+              className="reveal-item relative pl-11 sm:pl-14"
+            >
               <span
                 aria-hidden="true"
                 className={`absolute top-5 left-0 flex h-9 w-9 items-center justify-center rounded-full border sm:h-11 sm:w-11 ${

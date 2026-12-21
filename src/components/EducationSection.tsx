@@ -3,7 +3,7 @@ import { EDUCATION } from '../data/resume';
 
 export function EducationSection() {
   return (
-    <section id="education" className="scroll-mt-24 py-16 sm:py-24">
+    <section id="education" className="scroll-mt-24 py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-8 max-w-2xl">
           <p className="font-mono-tech mb-2 text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">

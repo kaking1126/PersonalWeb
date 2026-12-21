@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { MetricsStrip } from './components/MetricsStrip';
+import { SectionDivider } from './components/SectionDivider';
 import { ExperienceSection } from './components/ExperienceSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
@@ -21,6 +22,7 @@ function getInitialTheme(): Theme {
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const progressBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -37,31 +39,70 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    if (
-      CSS.supports('(animation-timeline: view()) and (animation-range: entry)') ||
-      !window.matchMedia('(prefers-reduced-motion: no-preference)').matches
-    ) {
+    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       return;
     }
 
-    const targets = document.querySelectorAll<HTMLElement>('.reveal-item');
-    targets.forEach((el) => el.classList.add('reveal-fallback-pending'));
+    const supportsScrollTimeline = CSS.supports('animation-timeline: scroll()');
+    const cleanupFns: Array<() => void> = [];
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.remove('reveal-fallback-pending');
-            entry.target.classList.add('reveal-fallback-visible');
+    // Fallback for scroll progress indicator when scroll() timeline is unsupported
+    if (!supportsScrollTimeline && progressBarRef.current) {
+      const bar = progressBarRef.current;
+      let rafId = 0;
+      const updateProgress = () => {
+        rafId = 0;
+        const doc = document.documentElement;
+        const max = Math.max(doc.scrollHeight - window.innerHeight, 1);
+        const ratio = Math.min(Math.max(window.scrollY / max, 0), 1);
+        bar.style.transform = `scaleX(${ratio})`;
+      };
+      const onScroll = () => {
+        if (!rafId) rafId = window.requestAnimationFrame(updateProgress);
+      };
+      updateProgress();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      cleanupFns.push(() => {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+        if (rafId) window.cancelAnimationFrame(rafId);
+      });
+    }
+
+    // Fallback for view() reveal & section divider animations
+    if (!CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) {
+      const targets = document.querySelectorAll<HTMLElement>('.reveal-item');
+      targets.forEach((el) => el.classList.add('reveal-fallback-pending'));
+
+      const dividers = document.querySelectorAll<HTMLElement>('.section-divider');
+      dividers.forEach((el) => el.classList.add('divider-fallback-pending'));
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            if (entry.target.classList.contains('section-divider')) {
+              entry.target.classList.remove('divider-fallback-pending');
+              entry.target.classList.add('divider-fallback-visible');
+            } else {
+              entry.target.classList.remove('reveal-fallback-pending');
+              entry.target.classList.add('reveal-fallback-visible');
+            }
             observer.unobserve(entry.target);
           }
-        }
-      },
-      { threshold: 0.12 },
-    );
+        },
+        { threshold: 0.12 },
+      );
 
-    targets.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      targets.forEach((el) => observer.observe(el));
+      dividers.forEach((el) => observer.observe(el));
+      cleanupFns.push(() => observer.disconnect());
+    }
+
+    return () => {
+      for (const fn of cleanupFns) fn();
+    };
   }, []);
 
   const toggleTheme = () => {
@@ -70,6 +111,10 @@ export default function App() {
 
   return (
     <div className="min-h-dvh">
+      <div className="scroll-progress-track" aria-hidden="true">
+        <div ref={progressBarRef} className="scroll-progress-bar" />
+      </div>
+
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -79,10 +124,15 @@ export default function App() {
       <main id="main-content">
         <Hero />
         <MetricsStrip />
+        <SectionDivider />
         <ExperienceSection />
+        <SectionDivider />
         <ProjectsSection />
+        <SectionDivider />
         <SkillsSection />
+        <SectionDivider />
         <EducationSection />
+        <SectionDivider />
         <ContactSection />
       </main>
 

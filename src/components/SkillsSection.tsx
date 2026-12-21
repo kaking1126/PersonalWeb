@@ -21,7 +21,7 @@ function SkillIcon({ icon }: { icon: SkillGroup['icon'] }) {
 
 export function SkillsSection() {
   return (
-    <section id="skills" className="scroll-mt-24 py-16 sm:py-24">
+    <section id="skills" className="scroll-mt-24 py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-10 max-w-2xl sm:mb-14">
           <p className="font-mono-tech mb-2 text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
@@ -37,9 +37,10 @@ export function SkillsSection() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {SKILL_GROUPS.map((group) => (
+          {SKILL_GROUPS.map((group, index) => (
             <article
               key={group.title}
+              style={{ ['--reveal-index' as string]: index }}
               className="surface-card surface-card-hover reveal-item rounded-2xl p-6"
             >
               <div className="mb-4 flex items-center gap-3">

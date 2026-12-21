@@ -49,7 +49,7 @@ export function ProjectsSection() {
   }, []);
 
   return (
-    <section id="projects" className="scroll-mt-24 py-16 sm:py-24">
+    <section id="projects" className="scroll-mt-24 py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-8 flex flex-col justify-between gap-6 lg:mb-12 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
@@ -92,8 +92,12 @@ export function ProjectsSection() {
         </div>
 
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredProjects.map((project) => (
-            <li key={project.id} className="reveal-item flex">
+          {filteredProjects.map((project, index) => (
+            <li
+              key={project.id}
+              style={{ ['--reveal-index' as string]: index }}
+              className="reveal-item flex"
+            >
               <button
                 type="button"
                 onClick={() => openProjectModal(project)}
