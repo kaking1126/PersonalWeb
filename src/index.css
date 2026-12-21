@@ -754,10 +754,10 @@ dialog.mobile-nav-dialog::backdrop {
   background-color: color-mix(in srgb, var(--accent) 16%, var(--surface));
 }
 
-li:hover > .exp-node-shell {
-  border-color: var(--border-strong);
-  box-shadow: 0 0 22px -6px var(--accent);
-  transform: scale(1.05);
+.exp-icon {
+  overflow: visible;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 .exp-bar {
@@ -766,41 +766,83 @@ li:hover > .exp-node-shell {
 }
 
 .exp-workflow-pulse {
-  stroke-dasharray: 18 46;
+  stroke-dasharray: 20 48;
   stroke-dashoffset: 0;
 }
 
-.exp-live-dot {
+.exp-live-dot,
+.exp-face-eye,
+.exp-node,
+.exp-camera-body,
+.exp-bracket,
+.exp-face-smile {
   transform-box: fill-box;
   transform-origin: center;
 }
 
+li:hover > .exp-node-shell {
+  border-color: var(--border-strong);
+  box-shadow: 0 0 26px -6px var(--accent);
+  transform: scale(1.08);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes exp-radar-pulse {
+  @keyframes exp-shell-float {
     0%, 100% {
-      opacity: 0.25;
-      transform: translateX(0);
+      transform: translateY(0);
+      box-shadow: 0 0 0 transparent;
     }
     50% {
-      opacity: 0.95;
-      transform: translateX(1px);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px -12px var(--accent);
+    }
+  }
+
+  @keyframes exp-shell-current-pulse {
+    0%, 100% {
+      transform: translateY(0) scale(1);
+      box-shadow: 0 0 20px -6px var(--accent);
+    }
+    50% {
+      transform: translateY(-2px) scale(1.035);
+      box-shadow: 0 0 28px -4px var(--accent);
+    }
+  }
+
+  @keyframes exp-icon-bob {
+    0%, 100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-1.5px) rotate(1.5deg);
+    }
+  }
+
+  @keyframes exp-radar-pulse {
+    0%, 100% {
+      opacity: 0.2;
+      transform: scale(0.92);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.08);
     }
   }
 
   @keyframes exp-live-beat {
     0%, 100% {
-      opacity: 0.65;
-      transform: scale(0.92);
+      opacity: 0.55;
+      transform: scale(0.85);
     }
     50% {
       opacity: 1;
-      transform: scale(1.18);
+      transform: scale(1.28);
     }
   }
 
   @keyframes exp-bar-breathe {
     0%, 100% {
-      transform: scaleY(0.72);
+      transform: scaleY(0.62);
     }
     50% {
       transform: scaleY(1);
@@ -810,17 +852,17 @@ li:hover > .exp-node-shell {
   @keyframes exp-trend-sweep {
     0%, 100% {
       stroke-dashoffset: 0;
-      opacity: 0.95;
+      opacity: 1;
     }
     50% {
-      stroke-dashoffset: -12;
-      opacity: 0.65;
+      stroke-dashoffset: -16;
+      opacity: 0.55;
     }
   }
 
   @keyframes exp-workflow-flow {
     0% {
-      stroke-dashoffset: 64;
+      stroke-dashoffset: 68;
     }
     100% {
       stroke-dashoffset: 0;
@@ -829,75 +871,157 @@ li:hover > .exp-node-shell {
 
   @keyframes exp-node-glow {
     0%, 100% {
-      transform: scale(0.92);
-      opacity: 0.85;
+      transform: scale(0.88);
+      opacity: 0.8;
     }
     50% {
-      transform: scale(1.12);
+      transform: scale(1.18);
       opacity: 1;
     }
   }
 
   @keyframes exp-scan-sweep {
-    0%, 100% {
+    0% {
       transform: translateY(0);
-      opacity: 0.9;
+      opacity: 0.95;
     }
     50% {
-      transform: translateY(10px);
-      opacity: 0.45;
+      transform: translateY(11px);
+      opacity: 0.35;
     }
+    100% {
+      transform: translateY(0);
+      opacity: 0.95;
+    }
+  }
+
+  @keyframes exp-bracket-breathe {
+    0%, 100% {
+      transform: scale(0.96);
+      opacity: 0.75;
+    }
+    50% {
+      transform: scale(1.04);
+      opacity: 1;
+    }
+  }
+
+  @keyframes exp-face-blink {
+    0%, 42%, 48%, 100% {
+      transform: scaleY(1);
+    }
+    45% {
+      transform: scaleY(0.15);
+    }
+  }
+
+  @keyframes exp-camera-nudge {
+    0%, 100% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(0.6px);
+    }
+  }
+
+  #experience[data-icons-paused="false"] .exp-node-shell {
+    animation: exp-shell-float 3.4s ease-in-out infinite;
+  }
+
+  #experience[data-icons-paused="false"] .exp-node-shell--current {
+    animation: exp-shell-current-pulse 2.8s ease-in-out infinite;
+  }
+
+  #experience[data-icons-paused="false"] li:hover > .exp-node-shell,
+  #experience[data-icons-paused="false"] li:hover > .exp-node-shell--current {
+    animation: none;
+  }
+
+  #experience[data-icons-paused="false"] .exp-icon {
+    animation: exp-icon-bob 3.6s ease-in-out infinite;
+  }
+
+  #experience[data-icons-paused="false"] li:nth-child(2) .exp-icon {
+    animation-delay: 0.35s;
+  }
+
+  #experience[data-icons-paused="false"] li:nth-child(3) .exp-icon {
+    animation-delay: 0.7s;
+  }
+
+  #experience[data-icons-paused="false"] li:nth-child(4) .exp-icon {
+    animation-delay: 1.05s;
   }
 
   #experience[data-icons-paused="false"] .exp-radar-ring {
-    animation: exp-radar-pulse 2.6s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: exp-radar-pulse 2.2s ease-in-out infinite;
   }
 
   #experience[data-icons-paused="false"] .exp-radar-ring--outer {
-    animation-delay: 0.4s;
+    animation-delay: 0.45s;
+  }
+
+  #experience[data-icons-paused="false"] .exp-camera-body {
+    animation: exp-camera-nudge 2.8s ease-in-out infinite;
   }
 
   #experience[data-icons-paused="false"] .exp-live-dot {
-    animation: exp-live-beat 2.2s ease-in-out infinite;
+    animation: exp-live-beat 1.9s ease-in-out infinite;
   }
 
   #experience[data-icons-paused="false"] .exp-bar--1 {
-    animation: exp-bar-breathe 2.6s ease-in-out infinite;
+    animation: exp-bar-breathe 2.2s ease-in-out infinite;
   }
 
   #experience[data-icons-paused="false"] .exp-bar--2 {
-    animation: exp-bar-breathe 2.6s ease-in-out 0.35s infinite;
+    animation: exp-bar-breathe 2.2s ease-in-out 0.28s infinite;
   }
 
   #experience[data-icons-paused="false"] .exp-bar--3 {
-    animation: exp-bar-breathe 2.6s ease-in-out 0.7s infinite;
+    animation: exp-bar-breathe 2.2s ease-in-out 0.56s infinite;
   }
 
   #experience[data-icons-paused="false"] .exp-trend-line {
-    stroke-dasharray: 22 4;
-    animation: exp-trend-sweep 3.2s ease-in-out infinite;
+    stroke-dasharray: 24 5;
+    animation: exp-trend-sweep 2.6s ease-in-out infinite;
   }
 
   #experience[data-icons-paused="false"] .exp-workflow-pulse {
-    animation: exp-workflow-flow 3.4s linear infinite;
+    animation: exp-workflow-flow 2.8s linear infinite;
   }
 
   #experience[data-icons-paused="false"] .exp-node {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: exp-node-glow 2.8s ease-in-out infinite;
+    animation: exp-node-glow 2.3s ease-in-out infinite;
   }
 
   #experience[data-icons-paused="false"] .exp-node--2 {
-    animation-delay: 0.6s;
+    animation-delay: 0.45s;
   }
 
   #experience[data-icons-paused="false"] .exp-node--3 {
-    animation-delay: 1.2s;
+    animation-delay: 0.9s;
   }
 
   #experience[data-icons-paused="false"] .exp-scan-line {
-    animation: exp-scan-sweep 2.8s ease-in-out infinite;
+    animation: exp-scan-sweep 2.2s ease-in-out infinite;
+  }
+
+  #experience[data-icons-paused="false"] .exp-bracket {
+    animation: exp-bracket-breathe 2.6s ease-in-out infinite;
+  }
+
+  #experience[data-icons-paused="false"] .exp-face-eye {
+    animation: exp-face-blink 4.2s ease-in-out infinite;
+  }
+
+  #experience[data-icons-paused="false"] .exp-face-eye--right {
+    animation-delay: 0.08s;
+  }
+
+  #experience[data-icons-paused="false"] .exp-face-smile {
+    animation: exp-bracket-breathe 3.2s ease-in-out 0.2s infinite;
   }
 }
 

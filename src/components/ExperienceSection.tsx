@@ -94,12 +94,12 @@ export function ExperienceSection() {
         <div ref={timelineRef} className="relative">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-5 bottom-5 left-5 z-0 w-px bg-[var(--border)] sm:left-6"
+            className="pointer-events-none absolute top-5 bottom-5 left-6 z-0 w-px bg-[var(--border)] sm:left-7"
           />
           <span
             ref={railProgressRef}
             aria-hidden="true"
-            className="exp-timeline-rail-progress pointer-events-none absolute top-5 bottom-5 left-5 z-0 w-[2px] -translate-x-[0.5px] rounded-full sm:left-6"
+            className="exp-timeline-rail-progress pointer-events-none absolute top-5 bottom-5 left-6 z-0 w-[2px] -translate-x-[0.5px] rounded-full sm:left-7"
           />
 
           <ol className="relative z-10 space-y-6 sm:space-y-8">
@@ -107,17 +107,17 @@ export function ExperienceSection() {
             <li
               key={exp.id}
               style={{ ['--reveal-index' as string]: Math.min(index, 2) }}
-              className="reveal-item relative pl-12 sm:pl-16"
+              className="reveal-item relative pl-14 sm:pl-[4.75rem]"
             >
               <span
                 aria-hidden="true"
-                className={`exp-node-shell absolute top-5 left-0 z-10 flex h-10 w-10 items-center justify-center rounded-xl border sm:h-12 sm:w-12 ${
+                className={`exp-node-shell absolute top-4 left-0 z-10 flex h-12 w-12 items-center justify-center rounded-2xl border sm:top-5 sm:h-14 sm:w-14 ${
                   exp.current
-                    ? 'exp-node-shell--current border-[var(--border-strong)] text-[var(--accent)] shadow-[0_0_20px_-6px_var(--accent)]'
+                    ? 'exp-node-shell--current border-[var(--border-strong)] text-[var(--accent)] shadow-[0_0_22px_-6px_var(--accent)]'
                     : 'border-[var(--border)] bg-[var(--surface)] text-[var(--accent)]'
                 }`}
               >
-                <ExperienceIcon id={exp.id} className="h-5 w-5 sm:h-6 sm:w-6" />
+                <ExperienceIcon id={exp.id} className="h-6 w-6 sm:h-7 sm:w-7" />
               </span>
 
               <article className="surface-card surface-card-hover exp-card rounded-2xl p-5 sm:p-7">
@@ -146,7 +146,7 @@ export function ExperienceSection() {
 
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="hidden items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--accent)] sm:inline-flex">
-                      <ExperienceIcon id={exp.id} className="h-3.5 w-3.5" />
+                      <ExperienceIcon id={exp.id} className="h-4 w-4" />
                       <span>{ROLE_ICON_LABEL[exp.id]}</span>
                     </span>
                     <p className="font-mono-tech rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 py-1 text-xs text-[var(--text-muted)]">
