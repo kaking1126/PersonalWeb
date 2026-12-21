@@ -58,15 +58,15 @@ export function ContactSection() {
                   className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] px-5 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent)]"
                 >
                   {copied ? (
-                    <>
+                    <span key="copied" className="copy-feedback-pop inline-flex items-center gap-2">
                       <Check className="h-4 w-4 text-[var(--emerald)]" aria-hidden="true" />
                       <span>Copied!</span>
-                    </>
+                    </span>
                   ) : (
-                    <>
+                    <span key="copy" className="inline-flex items-center gap-2">
                       <Copy className="h-4 w-4" aria-hidden="true" />
                       <span>Copy Email</span>
-                    </>
+                    </span>
                   )}
                 </button>
 

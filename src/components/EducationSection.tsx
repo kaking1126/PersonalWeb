@@ -5,7 +5,7 @@ export function EducationSection() {
   return (
     <section id="education" className="scroll-mt-24 py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mb-8 max-w-2xl">
+        <div className="reveal-item mb-8 max-w-2xl">
           <p className="font-mono-tech mb-2 text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
             Academic Background
           </p>
@@ -14,7 +14,10 @@ export function EducationSection() {
           </h2>
         </div>
 
-        <article className="surface-card surface-card-hover reveal-item flex flex-col gap-5 rounded-2xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <article
+          style={{ ['--reveal-index' as string]: 1 }}
+          className="surface-card surface-card-hover reveal-item flex flex-col gap-5 rounded-2xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8"
+        >
           <div className="flex items-start gap-4">
             <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent)]">
               <GraduationCap className="h-6 w-6" aria-hidden="true" />

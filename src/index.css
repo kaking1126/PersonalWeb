@@ -161,12 +161,25 @@ body {
   background-color: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
-  transition: border-color 220ms ease-out, background-color 220ms ease-out, translate 220ms ease-out;
+  transition:
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.surface-card-hover {
+  position: relative;
 }
 
 .surface-card-hover:hover {
   border-color: var(--border-strong);
-  translate: 0 -2px;
+  translate: 0 -3px;
+  box-shadow: 0 22px 48px -22px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--accent-soft);
+}
+
+html[data-theme="light"] .surface-card-hover:hover {
+  box-shadow: 0 22px 44px -22px rgba(15, 23, 42, 0.2), 0 0 0 1px var(--accent-soft);
 }
 
 .nav-shell {
@@ -174,6 +187,36 @@ body {
   border: 1px solid var(--border);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  transition:
+    border-color 260ms ease-out,
+    box-shadow 260ms ease-out,
+    background-color 260ms ease-out;
+}
+
+.nav-shell--scrolled {
+  border-color: var(--border-strong);
+  box-shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="light"] .nav-shell--scrolled {
+  box-shadow: 0 14px 32px -18px rgba(15, 23, 42, 0.16);
+}
+
+/* Sliding indicators for nav, hero tabs, and project filters */
+.sliding-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform, width;
+}
+
+.sliding-indicator--animated {
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease-out;
 }
 
 /* Focus visibility */
@@ -245,18 +288,105 @@ dialog.mobile-nav-dialog::backdrop {
 
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
-    animation: dialog-pop 180ms ease-out;
+    animation: dialog-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  dialog[open]::backdrop {
+    animation: backdrop-fade-in 220ms ease-out both;
+  }
+
+  dialog.is-closing {
+    animation: dialog-dismiss 200ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  dialog.is-closing::backdrop {
+    animation: backdrop-fade-out 200ms ease-in both;
+  }
+
+  dialog.mobile-nav-dialog[open] {
+    animation: mobile-nav-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  dialog.mobile-nav-dialog.is-closing {
+    animation: mobile-nav-out 180ms ease-in both;
+  }
+
+  dialog[open] .dialog-stagger {
+    animation: dialog-section-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--dialog-step, 0) * 55ms + 60ms);
   }
 }
 
 @keyframes dialog-pop {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: translateY(14px) scale(0.96);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dialog-dismiss {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.965);
+  }
+}
+
+@keyframes mobile-nav-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mobile-nav-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+}
+
+@keyframes dialog-section-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes backdrop-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes backdrop-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }
 
@@ -266,7 +396,7 @@ dialog.mobile-nav-dialog::backdrop {
   inset-inline: 0;
   top: 0;
   z-index: 60;
-  height: 2px;
+  height: 2.5px;
   pointer-events: none;
   background: transparent;
 }
@@ -275,6 +405,7 @@ dialog.mobile-nav-dialog::backdrop {
   height: 100%;
   width: 100%;
   background: linear-gradient(90deg, var(--accent), var(--emerald));
+  box-shadow: 0 0 10px var(--accent-soft);
   transform-origin: left center;
   transform: scaleX(0);
 }
@@ -382,36 +513,232 @@ dialog.mobile-nav-dialog::backdrop {
 /* Scroll-driven reveal animations (compositor-only, progressive enhancement) */
 .reveal-item {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes reveal-up {
+  /* Hero initial entrance (above the fold) */
+  @keyframes hero-fade-up {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes hero-card-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 24px, 0) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes availability-pulse {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.45);
+      opacity: 0.45;
+    }
+  }
+
+  .hero-enter {
+    animation: hero-fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--hero-step, 0) * 55ms + 20ms);
+  }
+
+  .hero-card-enter {
+    animation: hero-card-in 560ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  }
+
+  .availability-dot {
+    position: relative;
+  }
+
+  .availability-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background-color: var(--emerald);
+    animation: availability-pulse 2.4s ease-in-out infinite;
+  }
+
+  /* Subtle continuous parallax drift on hero blueprint backdrop */
+  @supports (animation-timeline: scroll()) {
+    @keyframes backdrop-parallax {
       from {
-        transform: translateY(22px) scale(0.985);
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
       }
       to {
-        transform: translateY(0) scale(1);
+        transform: translate3d(0, 90px, 0);
+        opacity: 0.35;
       }
     }
 
-    .reveal-item {
-      animation: reveal-up auto cubic-bezier(0.22, 1, 0.36, 1) backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 48%;
+    .blueprint-backdrop {
+      animation: backdrop-parallax auto linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 680px;
     }
   }
 
-  /* Fallback hook applied only by JS IntersectionObserver when scroll-driven animations are unsupported */
-  .reveal-fallback-pending {
-    transform: translateY(20px) scale(0.985);
-    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: calc(var(--reveal-index, 0) * 55ms);
+  /* Directional panel switch animation (Hero terminal tabs) */
+  @keyframes panel-slide-from-right {
+    from {
+      opacity: 0;
+      transform: translate3d(16px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
   }
 
-  .reveal-fallback-visible {
-    transform: translateY(0) scale(1);
+  @keyframes panel-slide-from-left {
+    from {
+      opacity: 0;
+      transform: translate3d(-16px, 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .panel-enter-right {
+    animation: panel-slide-from-right 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .panel-enter-left {
+    animation: panel-slide-from-left 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Staggered card switch animation when changing project category filters */
+  @keyframes card-switch-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  .project-card-switch {
+    animation: card-switch-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--reveal-index, 0) * 55ms);
+  }
+
+  /* IntersectionObserver-driven reveal system (reliable across all viewports & browsers) */
+  html.reveal-ready .reveal-item {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.975);
+    transition:
+      opacity 580ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 580ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--reveal-index, 0) * 70ms);
+  }
+
+  html.reveal-ready .reveal-item.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  /* Scroll-linked Experience timeline rail */
+  .exp-timeline-rail-progress {
+    transform-origin: top center;
+    transform: scaleY(0);
+    background: linear-gradient(to bottom, var(--accent), var(--emerald));
+    box-shadow: 0 0 10px var(--accent-soft);
+  }
+
+  /* Theme toggle icon swap */
+  @keyframes icon-spin-in {
+    from {
+      opacity: 0;
+      transform: rotate(-75deg) scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+  }
+
+  .theme-icon-swap {
+    animation: icon-spin-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Copy email confirmation pop */
+  @keyframes feedback-pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.86);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .copy-feedback-pop {
+    animation: feedback-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Subtle target heading highlight when jumping via navbar */
+  @keyframes section-arrive-glow {
+    0% {
+      text-shadow: 0 0 0 transparent;
+      transform: translate3d(0, 4px, 0);
+    }
+    35% {
+      text-shadow: 0 0 22px var(--accent-soft);
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      text-shadow: 0 0 0 transparent;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  section:target .section-heading {
+    animation: section-arrive-glow 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* View Transitions API smooth theme switch */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sliding-indicator--animated {
+    transition: none;
   }
 }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowDownRight, Download, Github, Mail, MapPin } from 'lucide-react';
 import { PROFILE } from '../data/resume';
+import { useSlidingIndicator } from '../hooks/useMotion';
 
 type TabKey = 'overview' | 'stack' | 'domains';
 
@@ -12,7 +13,20 @@ const TERMINAL_TABS: { key: TabKey; label: string }[] = [
 
 export function Hero() {
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
+  const [slideDir, setSlideDir] = useState<'right' | 'left'>('right');
+  const [hasSwitched, setHasSwitched] = useState(false);
+  const { containerRef, registerItem, style: tabIndicatorStyle, animated } =
+    useSlidingIndicator(activeTab);
   const resumeUrl = `${import.meta.env.BASE_URL}${PROFILE.resumeFileName}`;
+
+  const selectTab = (nextKey: TabKey) => {
+    if (nextKey === activeTab) return;
+    const prevIdx = TERMINAL_TABS.findIndex((t) => t.key === activeTab);
+    const nextIdx = TERMINAL_TABS.findIndex((t) => t.key === nextKey);
+    setSlideDir(nextIdx >= prevIdx ? 'right' : 'left');
+    setHasSwitched(true);
+    setActiveTab(nextKey);
+  };
 
   const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex: number | null = null;
@@ -25,10 +39,16 @@ export function Hero() {
     if (nextIndex !== null) {
       event.preventDefault();
       const nextTab = TERMINAL_TABS[nextIndex];
-      setActiveTab(nextTab.key);
+      selectTab(nextTab.key);
       document.getElementById(`hero-tab-${nextTab.key}`)?.focus();
     }
   };
+
+  const panelAnimClass = hasSwitched
+    ? slideDir === 'right'
+      ? 'panel-enter-right'
+      : 'panel-enter-left'
+    : '';
 
   return (
     <section id="top" className="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24">
@@ -39,24 +59,36 @@ export function Hero() {
 
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-7">
-          <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-muted)]">
+          <div
+            style={{ ['--hero-step' as string]: 0 }}
+            className="hero-enter mb-6 inline-flex items-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-muted)]"
+          >
             <span
               aria-hidden="true"
-              className="h-2 w-2 rounded-full bg-[var(--emerald)] shadow-[0_0_8px_var(--emerald)]"
+              className="availability-dot h-2 w-2 rounded-full bg-[var(--emerald)] shadow-[0_0_8px_var(--emerald)]"
             />
             <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
             <span>{PROFILE.availabilityLabel}</span>
           </div>
 
-          <p className="font-mono-tech mb-3 text-sm font-medium tracking-wide text-[var(--accent)]">
+          <p
+            style={{ ['--hero-step' as string]: 1 }}
+            className="hero-enter font-mono-tech mb-3 text-sm font-medium tracking-wide text-[var(--accent)]"
+          >
             // {PROFILE.role}
           </p>
 
-          <h1 className="hero-title font-display font-bold text-[var(--text)]">
+          <h1
+            style={{ ['--hero-step' as string]: 2 }}
+            className="hero-enter hero-title font-display font-bold text-[var(--text)]"
+          >
             {PROFILE.name}
           </h1>
 
-          <p className="prose-pretty mt-6 text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+          <p
+            style={{ ['--hero-step' as string]: 3 }}
+            className="hero-enter prose-pretty mt-6 text-base leading-relaxed text-[var(--text-muted)] sm:text-lg"
+          >
             Software Engineer specializing in{' '}
             <strong className="font-semibold text-[var(--text)]">.NET</strong>,{' '}
             <strong className="font-semibold text-[var(--text)]">React</strong>, and{' '}
@@ -65,11 +97,14 @@ export function Hero() {
             pipelines, and Flutter mobile tools built for production scale.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div
+            style={{ ['--hero-step' as string]: 4 }}
+            className="hero-enter mt-8 flex flex-wrap items-center gap-3"
+          >
             <a
               href={resumeUrl}
               download={PROFILE.resumeFileName}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)] transition-opacity hover:opacity-90"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)] transition-all duration-200 hover:-translate-y-0.5 hover:opacity-95 active:translate-y-0"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>Download Resume</span>
@@ -77,14 +112,20 @@ export function Hero() {
 
             <a
               href="#contact"
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent)]"
+              className="group inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 text-sm font-semibold text-[var(--text)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:text-[var(--accent)] active:translate-y-0"
             >
               <span>Get in Touch</span>
-              <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowDownRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+                aria-hidden="true"
+              />
             </a>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-5 text-sm text-[var(--text-muted)]">
+          <div
+            style={{ ['--hero-step' as string]: 5 }}
+            className="hero-enter mt-7 flex flex-wrap items-center gap-5 text-sm text-[var(--text-muted)]"
+          >
             <a
               href={`mailto:${PROFILE.email}`}
               className="inline-flex min-h-[40px] items-center gap-2 transition-colors hover:text-[var(--accent)]"
@@ -104,7 +145,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="lg:col-span-5">
+        <div className="hero-card-enter lg:col-span-5">
           <div className="surface-card overflow-hidden rounded-2xl">
             <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-elevated)] px-4 py-2.5">
               <div className="flex items-center gap-1.5" aria-hidden="true">
@@ -118,27 +159,36 @@ export function Hero() {
             </div>
 
             <div
+              ref={containerRef}
               role="tablist"
               aria-label="Profile snapshot tabs"
-              className="flex border-b border-[var(--border)] bg-[var(--surface)]"
+              className="relative flex border-b border-[var(--border)] bg-[var(--surface)]"
             >
+              <span
+                aria-hidden="true"
+                style={tabIndicatorStyle}
+                className={`sliding-indicator border-b-2 border-[var(--accent)] bg-[var(--accent-soft)] ${
+                  animated ? 'sliding-indicator--animated' : ''
+                }`}
+              />
               {TERMINAL_TABS.map((tab, index) => {
                 const selected = activeTab === tab.key;
                 return (
                   <button
                     key={tab.key}
+                    ref={registerItem(tab.key)}
                     type="button"
                     role="tab"
                     id={`hero-tab-${tab.key}`}
                     tabIndex={selected ? 0 : -1}
                     aria-selected={selected}
                     aria-controls={`hero-panel-${tab.key}`}
-                    onClick={() => setActiveTab(tab.key)}
+                    onClick={() => selectTab(tab.key)}
                     onKeyDown={(e) => handleTabKeyDown(e, index)}
-                    className={`font-mono-tech min-h-[42px] flex-1 cursor-pointer border-b-2 px-2 text-xs transition-colors ${
+                    className={`font-mono-tech relative z-10 min-h-[42px] flex-1 cursor-pointer px-2 text-xs transition-colors duration-200 ${
                       selected
-                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
-                        : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)]'
+                        ? 'font-semibold text-[var(--accent)]'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                     }`}
                   >
                     {tab.label}
@@ -147,13 +197,14 @@ export function Hero() {
               })}
             </div>
 
-            <div className="font-mono-tech min-h-[16.5rem] p-5 text-[0.82rem] leading-7">
+            <div className="font-mono-tech min-h-[16.5rem] overflow-hidden p-5 text-[0.82rem] leading-7">
               {activeTab === 'overview' && (
                 <div
+                  key="overview"
                   role="tabpanel"
                   id="hero-panel-overview"
                   aria-labelledby="hero-tab-overview"
-                  className="space-y-1 text-[var(--text-muted)]"
+                  className={`space-y-1 text-[var(--text-muted)] ${panelAnimClass}`}
                 >
                   <p>{'{'}</p>
                   <p className="pl-4">
@@ -182,10 +233,11 @@ export function Hero() {
 
               {activeTab === 'stack' && (
                 <div
+                  key="stack"
                   role="tabpanel"
                   id="hero-panel-stack"
                   aria-labelledby="hero-tab-stack"
-                  className="space-y-1.5 text-[var(--text-muted)]"
+                  className={`space-y-1.5 text-[var(--text-muted)] ${panelAnimClass}`}
                 >
                   <p>
                     <span className="text-[var(--accent)]">export const</span>{' '}
@@ -221,10 +273,11 @@ export function Hero() {
 
               {activeTab === 'domains' && (
                 <ul
+                  key="domains"
                   role="tabpanel"
                   id="hero-panel-domains"
                   aria-labelledby="hero-tab-domains"
-                  className="space-y-2.5 text-[var(--text-muted)]"
+                  className={`space-y-2.5 text-[var(--text-muted)] ${panelAnimClass}`}
                 >
                   <li className="flex items-start gap-2.5">
                     <span className="text-[var(--emerald)]">[2024+]</span>

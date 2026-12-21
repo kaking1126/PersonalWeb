@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { MetricsStrip } from './components/MetricsStrip';
@@ -9,8 +9,15 @@ import { SkillsSection } from './components/SkillsSection';
 import { EducationSection } from './components/EducationSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
+import { prefersReducedMotion } from './hooks/useMotion';
 
 type Theme = 'dark' | 'light';
+
+type DocumentWithTransition = Document & {
+  startViewTransition?: (callback: () => void) => {
+    ready: Promise<void>;
+  };
+};
 
 function getInitialTheme(): Theme {
   if (typeof document !== 'undefined') {
@@ -39,12 +46,14 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const mq = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    if (!mq.matches) {
+      document.documentElement.classList.remove('reveal-ready');
       return;
     }
 
-    const supportsScrollTimeline = CSS.supports('animation-timeline: scroll()');
     const cleanupFns: Array<() => void> = [];
+    const supportsScrollTimeline = CSS.supports('animation-timeline: scroll()');
 
     // Fallback for scroll progress indicator when scroll() timeline is unsupported
     if (!supportsScrollTimeline && progressBarRef.current) {
@@ -70,34 +79,64 @@ export default function App() {
       });
     }
 
-    // Fallback for view() reveal & section divider animations
-    if (!CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) {
-      const targets = document.querySelectorAll<HTMLElement>('.reveal-item');
-      targets.forEach((el) => el.classList.add('reveal-fallback-pending'));
+    // Reliable IntersectionObserver scroll-reveal system with stagger
+    const root = document.documentElement;
+    const revealTargets = Array.from(document.querySelectorAll<HTMLElement>('.reveal-item'));
+    root.classList.add('reveal-ready');
 
+    const revealVisibleAboveFold = () => {
+      const triggerY = window.innerHeight * 0.96;
+      for (const el of revealTargets) {
+        if (el.classList.contains('is-visible')) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top < triggerY) {
+          el.classList.add('is-visible');
+        }
+      }
+    };
+
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -32px 0px' },
+    );
+
+    revealTargets.forEach((el) => revealObserver.observe(el));
+    // Ensure items already in or above the viewport on load/hash jump show immediately
+    const initialRaf = window.requestAnimationFrame(revealVisibleAboveFold);
+    window.addEventListener('hashchange', revealVisibleAboveFold, { passive: true });
+
+    cleanupFns.push(() => {
+      window.cancelAnimationFrame(initialRaf);
+      window.removeEventListener('hashchange', revealVisibleAboveFold);
+      revealObserver.disconnect();
+      root.classList.remove('reveal-ready');
+    });
+
+    // Fallback for view() section divider animations
+    if (!CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) {
       const dividers = document.querySelectorAll<HTMLElement>('.section-divider');
       dividers.forEach((el) => el.classList.add('divider-fallback-pending'));
 
-      const observer = new IntersectionObserver(
+      const dividerObserver = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
             if (!entry.isIntersecting) continue;
-            if (entry.target.classList.contains('section-divider')) {
-              entry.target.classList.remove('divider-fallback-pending');
-              entry.target.classList.add('divider-fallback-visible');
-            } else {
-              entry.target.classList.remove('reveal-fallback-pending');
-              entry.target.classList.add('reveal-fallback-visible');
-            }
-            observer.unobserve(entry.target);
+            entry.target.classList.remove('divider-fallback-pending');
+            entry.target.classList.add('divider-fallback-visible');
+            dividerObserver.unobserve(entry.target);
           }
         },
         { threshold: 0.12 },
       );
 
-      targets.forEach((el) => observer.observe(el));
-      dividers.forEach((el) => observer.observe(el));
-      cleanupFns.push(() => observer.disconnect());
+      dividers.forEach((el) => dividerObserver.observe(el));
+      cleanupFns.push(() => dividerObserver.disconnect());
     }
 
     return () => {
@@ -105,9 +144,47 @@ export default function App() {
     };
   }, []);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
+  const toggleTheme = useCallback((event?: React.MouseEvent<HTMLButtonElement>) => {
+    const nextTheme: Theme = theme === 'dark' ? 'light' : 'dark';
+    const doc = document as DocumentWithTransition;
+
+    if (!doc.startViewTransition || prefersReducedMotion()) {
+      setTheme(nextTheme);
+      return;
+    }
+
+    const rect = event?.currentTarget.getBoundingClientRect();
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 60;
+    const y = rect ? rect.top + rect.height / 2 : 36;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    const transition = doc.startViewTransition(() => {
+      document.documentElement.dataset.theme = nextTheme;
+      document.documentElement.style.colorScheme = nextTheme;
+      setTheme(nextTheme);
+    });
+
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 460,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        );
+      })
+      .catch(() => {});
+  }, [theme]);
 
   return (
     <div className="min-h-dvh">
