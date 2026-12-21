@@ -94,15 +94,15 @@ export function ExperienceSection() {
         <div ref={timelineRef} className="relative">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-3 bottom-3 left-5 w-px bg-[var(--border)] sm:left-6"
+            className="pointer-events-none absolute top-5 bottom-5 left-5 z-0 w-px bg-[var(--border)] sm:left-6"
           />
           <span
             ref={railProgressRef}
             aria-hidden="true"
-            className="exp-timeline-rail-progress pointer-events-none absolute top-3 bottom-3 left-5 w-[2px] -translate-x-[0.5px] rounded-full sm:left-6"
+            className="exp-timeline-rail-progress pointer-events-none absolute top-5 bottom-5 left-5 z-0 w-[2px] -translate-x-[0.5px] rounded-full sm:left-6"
           />
 
-          <ol className="relative space-y-6 sm:space-y-8">
+          <ol className="relative z-10 space-y-6 sm:space-y-8">
             {EXPERIENCES.map((exp, index) => (
             <li
               key={exp.id}
@@ -111,9 +111,9 @@ export function ExperienceSection() {
             >
               <span
                 aria-hidden="true"
-                className={`exp-node-shell absolute top-5 left-0 flex h-10 w-10 items-center justify-center rounded-xl border sm:h-12 sm:w-12 ${
+                className={`exp-node-shell absolute top-5 left-0 z-10 flex h-10 w-10 items-center justify-center rounded-xl border sm:h-12 sm:w-12 ${
                   exp.current
-                    ? 'border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-[0_0_20px_-6px_var(--accent)]'
+                    ? 'exp-node-shell--current border-[var(--border-strong)] text-[var(--accent)] shadow-[0_0_20px_-6px_var(--accent)]'
                     : 'border-[var(--border)] bg-[var(--surface)] text-[var(--accent)]'
                 }`}
               >

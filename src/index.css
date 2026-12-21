@@ -744,7 +744,14 @@ dialog.mobile-nav-dialog::backdrop {
 
 /* Animated domain icons for job experiences */
 .exp-node-shell {
+  /* Opaque fill so the timeline rail never shows through the icon */
+  background-color: var(--surface);
+  isolation: isolate;
   transition: border-color 220ms ease-out, box-shadow 220ms ease-out, transform 220ms ease-out;
+}
+
+.exp-node-shell--current {
+  background-color: color-mix(in srgb, var(--accent) 16%, var(--surface));
 }
 
 li:hover > .exp-node-shell {
