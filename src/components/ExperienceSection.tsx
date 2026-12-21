@@ -1,43 +1,78 @@
-import { Briefcase } from 'lucide-react';
+import { useState } from 'react';
+import { Pause, Play } from 'lucide-react';
 import { EXPERIENCES } from '../data/resume';
+import { ExperienceIcon } from './ExperienceIcons';
+
+const ROLE_ICON_LABEL: Record<string, string> = {
+  centurion: 'Smart CCTV & video analytics',
+  growthops: 'FX options & valuation',
+  asl: 'Workflow & licensing systems',
+  mouxidea: 'Computer vision & AI scan',
+};
 
 export function ExperienceSection() {
+  const [motionPaused, setMotionPaused] = useState(false);
+
   return (
-    <section id="experience" className="scroll-mt-24 py-14 sm:py-20">
+    <section
+      id="experience"
+      data-icons-paused={motionPaused ? 'true' : 'false'}
+      className="scroll-mt-24 py-14 sm:py-20"
+    >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mb-10 max-w-2xl sm:mb-14">
-          <p className="font-mono-tech mb-2 text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
-            Career Timeline
-          </p>
-          <h2 className="section-heading font-display font-bold text-[var(--text)]">
-            Experience
-          </h2>
-          <p className="prose-pretty mt-3 text-base text-[var(--text-muted)]">
-            Full-stack, backend, mobile, and AI engineering delivery across smart facility
-            operations, investment banking, licensing systems, and social services.
-          </p>
+        <div className="mb-10 flex flex-col justify-between gap-4 sm:mb-14 sm:flex-row sm:items-end">
+          <div className="max-w-2xl">
+            <p className="font-mono-tech mb-2 text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
+              Career Timeline
+            </p>
+            <h2 className="section-heading font-display font-bold text-[var(--text)]">
+              Experience
+            </h2>
+            <p className="prose-pretty mt-3 text-base text-[var(--text-muted)]">
+              Full-stack, backend, mobile, and AI engineering delivery across smart facility
+              operations, investment banking, licensing systems, and social services.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMotionPaused((prev) => !prev)}
+            className="inline-flex min-h-[40px] self-start cursor-pointer items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] sm:self-end"
+          >
+            {motionPaused ? (
+              <>
+                <Play className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                <span>Play icon motion</span>
+              </>
+            ) : (
+              <>
+                <Pause className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                <span>Pause icon motion</span>
+              </>
+            )}
+          </button>
         </div>
 
-        <ol className="relative space-y-6 before:absolute before:top-3 before:bottom-3 before:left-[1.0625rem] before:w-px before:bg-[var(--border)] sm:space-y-8 sm:before:left-[1.3125rem]">
+        <ol className="relative space-y-6 before:absolute before:top-3 before:bottom-3 before:left-5 before:w-px before:bg-[var(--border)] sm:space-y-8 sm:before:left-6">
           {EXPERIENCES.map((exp, index) => (
             <li
               key={exp.id}
               style={{ ['--reveal-index' as string]: index }}
-              className="reveal-item relative pl-11 sm:pl-14"
+              className="reveal-item relative pl-12 sm:pl-16"
             >
               <span
                 aria-hidden="true"
-                className={`absolute top-5 left-0 flex h-9 w-9 items-center justify-center rounded-full border sm:h-11 sm:w-11 ${
+                className={`exp-node-shell absolute top-5 left-0 flex h-10 w-10 items-center justify-center rounded-xl border sm:h-12 sm:w-12 ${
                   exp.current
-                    ? 'border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
+                    ? 'border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-[0_0_20px_-6px_var(--accent)]'
+                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--accent)]'
                 }`}
               >
-                <Briefcase className="h-4 w-4 sm:h-[1.125rem] sm:w-[1.125rem]" />
+                <ExperienceIcon id={exp.id} className="h-5 w-5 sm:h-6 sm:w-6" />
               </span>
 
-              <article className="surface-card surface-card-hover rounded-2xl p-5 sm:p-7">
-                <div className="flex flex-wrap items-start justify-between gap-2">
+              <article className="surface-card surface-card-hover exp-card rounded-2xl p-5 sm:p-7">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2.5">
                       <h3 className="font-display text-lg font-bold text-[var(--text)] sm:text-xl">
@@ -47,7 +82,7 @@ export function ExperienceSection() {
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 py-0.5 text-xs font-medium text-[var(--emerald)]">
                           <span
                             aria-hidden="true"
-                            className="h-1.5 w-1.5 rounded-full bg-[var(--emerald)]"
+                            className="exp-live-dot h-1.5 w-1.5 rounded-full bg-[var(--emerald)]"
                           />
                           Current
                         </span>
@@ -60,9 +95,15 @@ export function ExperienceSection() {
                     </p>
                   </div>
 
-                  <p className="font-mono-tech rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 py-1 text-xs text-[var(--text-muted)]">
-                    {exp.period}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="hidden items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--accent)] sm:inline-flex">
+                      <ExperienceIcon id={exp.id} className="h-3.5 w-3.5" />
+                      <span>{ROLE_ICON_LABEL[exp.id]}</span>
+                    </span>
+                    <p className="font-mono-tech rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 py-1 text-xs text-[var(--text-muted)]">
+                      {exp.period}
+                    </p>
+                  </div>
                 </div>
 
                 <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-[var(--text-muted)] sm:text-[0.95rem]">

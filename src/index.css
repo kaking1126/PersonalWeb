@@ -415,6 +415,158 @@ dialog.mobile-nav-dialog::backdrop {
   }
 }
 
+/* Animated domain icons for job experiences */
+.exp-node-shell {
+  transition: border-color 220ms ease-out, box-shadow 220ms ease-out, transform 220ms ease-out;
+}
+
+li:hover > .exp-node-shell {
+  border-color: var(--border-strong);
+  box-shadow: 0 0 22px -6px var(--accent);
+  transform: scale(1.05);
+}
+
+.exp-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.exp-workflow-pulse {
+  stroke-dasharray: 18 46;
+  stroke-dashoffset: 0;
+}
+
+.exp-live-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes exp-radar-pulse {
+    0%, 100% {
+      opacity: 0.25;
+      transform: translateX(0);
+    }
+    50% {
+      opacity: 0.95;
+      transform: translateX(1px);
+    }
+  }
+
+  @keyframes exp-live-beat {
+    0%, 100% {
+      opacity: 0.65;
+      transform: scale(0.92);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.18);
+    }
+  }
+
+  @keyframes exp-bar-breathe {
+    0%, 100% {
+      transform: scaleY(0.72);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes exp-trend-sweep {
+    0%, 100% {
+      stroke-dashoffset: 0;
+      opacity: 0.95;
+    }
+    50% {
+      stroke-dashoffset: -12;
+      opacity: 0.65;
+    }
+  }
+
+  @keyframes exp-workflow-flow {
+    0% {
+      stroke-dashoffset: 64;
+    }
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes exp-node-glow {
+    0%, 100% {
+      transform: scale(0.92);
+      opacity: 0.85;
+    }
+    50% {
+      transform: scale(1.12);
+      opacity: 1;
+    }
+  }
+
+  @keyframes exp-scan-sweep {
+    0%, 100% {
+      transform: translateY(0);
+      opacity: 0.9;
+    }
+    50% {
+      transform: translateY(10px);
+      opacity: 0.45;
+    }
+  }
+
+  #experience[data-icons-paused="false"] .exp-radar-ring {
+    animation: exp-radar-pulse 2.6s ease-in-out infinite;
+  }
+
+  #experience[data-icons-paused="false"] .exp-radar-ring--outer {
+    animation-delay: 0.4s;
+  }
+
+  #experience[data-icons-paused="false"] .exp-live-dot {
+    animation: exp-live-beat 2.2s ease-in-out infinite;
+  }
+
+  #experience[data-icons-paused="false"] .exp-bar--1 {
+    animation: exp-bar-breathe 2.6s ease-in-out infinite;
+  }
+
+  #experience[data-icons-paused="false"] .exp-bar--2 {
+    animation: exp-bar-breathe 2.6s ease-in-out 0.35s infinite;
+  }
+
+  #experience[data-icons-paused="false"] .exp-bar--3 {
+    animation: exp-bar-breathe 2.6s ease-in-out 0.7s infinite;
+  }
+
+  #experience[data-icons-paused="false"] .exp-trend-line {
+    stroke-dasharray: 22 4;
+    animation: exp-trend-sweep 3.2s ease-in-out infinite;
+  }
+
+  #experience[data-icons-paused="false"] .exp-workflow-pulse {
+    animation: exp-workflow-flow 3.4s linear infinite;
+  }
+
+  #experience[data-icons-paused="false"] .exp-node {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: exp-node-glow 2.8s ease-in-out infinite;
+  }
+
+  #experience[data-icons-paused="false"] .exp-node--2 {
+    animation-delay: 0.6s;
+  }
+
+  #experience[data-icons-paused="false"] .exp-node--3 {
+    animation-delay: 1.2s;
+  }
+
+  #experience[data-icons-paused="false"] .exp-scan-line {
+    animation: exp-scan-sweep 2.8s ease-in-out infinite;
+  }
+}
+
 /* Visually hidden helper */
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
