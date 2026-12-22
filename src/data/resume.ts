@@ -253,6 +253,56 @@ export const PROJECTS: ProjectItem[] = [
   },
 ];
 
+export interface HostedProjectItem {
+  id: 'facial-recognition' | 'travel-planner';
+  title: string;
+  subtitle: string;
+  tag: string;
+  liveUrl: string;
+  repoUrl: string;
+  displayUrl: string;
+  description: string;
+  highlights: string[];
+  stack: string[];
+}
+
+export const HOSTED_PROJECTS: HostedProjectItem[] = [
+  {
+    id: 'facial-recognition',
+    title: 'Rangefinder — Face Reading',
+    subtitle: 'On-Device Computer Vision App',
+    tag: 'AI & Browser ML',
+    liveUrl: 'https://kaking1126.github.io/facialRecognition/',
+    repoUrl: 'https://github.com/kaking1126/facialRecognition',
+    displayUrl: 'kaking1126.github.io/facialRecognition',
+    description:
+      'Live, privacy-first facial analysis running directly in the browser with Human.js — no backend upload required. Detects faces in real time and displays bounding boxes, estimated age, and detected emotions.',
+    highlights: [
+      'Real-time webcam face detection with crisp square bounding overlays',
+      'Client-side age estimation and emotion classification via @vladmandic/human',
+      '100% in-browser inference deployed statically on GitHub Pages',
+    ],
+    stack: ['React 19', 'TypeScript', 'Human.js', 'Tailwind CSS', 'Vite'],
+  },
+  {
+    id: 'travel-planner',
+    title: 'TravelPlanner',
+    subtitle: 'Global Trip & Itinerary Planner',
+    tag: 'Interactive Web App',
+    liveUrl: 'https://kaking1126.github.io/TravelPlanner/',
+    repoUrl: 'https://github.com/kaking1126/TravelPlanner',
+    displayUrl: 'kaking1126.github.io/TravelPlanner',
+    description:
+      'Interactive global trip and itinerary planning web app combining destination discovery, live weather, tourist spot suggestions, flight planning, and flexible timeslot scheduling on a visual map.',
+    highlights: [
+      'World destination search paired with live weather and tourist spot suggestions',
+      'Flexible timeslot scheduling with drag-and-drop itinerary organization',
+      'Interactive route minimap and 3D globe powered by Leaflet & react-globe.gl',
+    ],
+    stack: ['React', 'TypeScript', 'Ant Design', 'Tailwind CSS', 'Leaflet', 'Framer Motion'],
+  },
+];
+
 export interface SkillGroup {
   title: string;
   icon: 'code' | 'layout' | 'server' | 'brain' | 'cloud' | 'wrench';

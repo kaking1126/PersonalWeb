@@ -5,6 +5,7 @@ import { MetricsStrip } from './components/MetricsStrip';
 import { SectionDivider } from './components/SectionDivider';
 import { ExperienceSection } from './components/ExperienceSection';
 import { ProjectsSection } from './components/ProjectsSection';
+import { GitHubProjectsSection } from './components/GitHubProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
 import { EducationSection } from './components/EducationSection';
 import { ContactSection } from './components/ContactSection';
@@ -205,6 +206,8 @@ export default function App() {
         <ExperienceSection />
         <SectionDivider />
         <ProjectsSection />
+        <SectionDivider />
+        <GitHubProjectsSection />
         <SectionDivider />
         <SkillsSection />
         <SectionDivider />

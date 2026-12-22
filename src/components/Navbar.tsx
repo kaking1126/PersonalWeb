@@ -11,6 +11,7 @@ interface NavbarProps {
 const NAV_LINKS = [
   { id: 'experience', href: '#experience', label: 'Experience' },
   { id: 'projects', href: '#projects', label: 'Systems' },
+  { id: 'hosted-projects', href: '#hosted-projects', label: 'Projects' },
   { id: 'skills', href: '#skills', label: 'Skills' },
   { id: 'education', href: '#education', label: 'Education' },
   { id: 'contact', href: '#contact', label: 'Contact' },
